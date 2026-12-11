@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background-color: #030A0B;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  background-color: #030A0B;
+  color: #F4FBF9;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(255, 79, 163, 0.85);
+  color: #030A0B;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030A0B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #087F75, #FF4FA3);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.glass-emerald {
+  background: linear-gradient(
+    145deg,
+    rgba(6, 59, 50, 0.56) 0%,
+    rgba(3, 27, 25, 0.72) 55%,
+    rgba(3, 10, 11, 0.84) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(84, 232, 210, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 184, 216, 0.12),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.glass-subtle {
+  background: rgba(3, 27, 25, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(84, 232, 210, 0.14);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 79, 163, 0.16),
+    rgba(84, 232, 210, 0.08) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.border-prism {
+  position: relative;
+}
+
+.border-prism::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    130deg,
+    rgba(84, 232, 210, 0.45),
+    rgba(255, 79, 163, 0.45),
+    rgba(8, 127, 117, 0.35)
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.text-gradient {
+  background: linear-gradient(110deg, #F4FBF9 0%, #FFB8D8 40%, #FF4FA3 70%, #54E8D2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-emerald {
+  background: linear-gradient(95deg, #54E8D2 0%, #FFB8D8 55%, #FF4FA3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes butterflyWing {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(-3deg);
+  }
+  50% {
+    transform: scaleX(0.65) rotate(4deg);
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(18px, -18px, 0) rotate(14deg);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0.35;
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6.5s ease-in-out infinite;
+}
+
+.animate-butterfly {
+  animation: butterflyWing 0.95s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petalDrift 8s ease-in-out infinite;
+}
+
+@keyframes pinkSweep {
+  0% {
+    background-position: -180% 0;
+  }
+  100% {
+    background-position: 180% 0;
+  }
+}
+
+.text-pink-sweep {
+  background: linear-gradient(
+    105deg,
+    #F4FBF9 0%,
+    #F4FBF9 36%,
+    #FFB8D8 46%,
+    #FF4FA3 52%,
+    #54E8D2 58%,
+    #F4FBF9 68%,
+    #F4FBF9 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pinkSweep 3.2s ease-in-out infinite;
+}
+
+:focus-visible {
+  outline: 2px solid #FF4FA3;
+  outline-offset: 3px;
+}
+
+@media (pointer: fine) and (min-width: 768px) {
+  html.butterfly-cursor-active,
+  html.butterfly-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@keyframes waterfallShimmer {
+  0% {
+    transform: translateY(-25%);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(25%);
+    opacity: 0.25;
+  }
+}
+
+@keyframes waterRipple {
+  0%,
+  100% {
+    transform: scaleX(1) translateY(0);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scaleX(1.06) translateY(-2px);
+    opacity: 0.62;
+  }
+}
+
+.animate-waterfall {
+  animation: waterfallShimmer 5.5s ease-in-out infinite;
+}
+
+.animate-water-ripple {
+  animation: waterRipple 6.2s ease-in-out infinite;
+}
+
+.glass-lotus-card {
+  background: linear-gradient(
+    145deg,
+    rgba(6, 59, 50, 0.52) 0%,
+    rgba(3, 30, 27, 0.72) 55%,
+    rgba(3, 12, 13, 0.85) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(84, 232, 210, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 184, 216, 0.16),
+    0 22px 54px rgba(0, 0, 0, 0.6),
+    0 0 36px rgba(8, 127, 117, 0.14);
+}
