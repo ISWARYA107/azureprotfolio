@@ -339,11 +339,12 @@ function ProjectCard({ project, onExpand, active = false, index = 0 }) {
       <div
         onMouseEnter={() => setCardHovered(true)}
         onMouseLeave={() => setCardHovered(false)}
+        data-cursor="project-card"
         className="h-full"
       >
         <SpotlightCard
           as="article"
-          className={`border-prism glass-lotus-card group flex h-full flex-col rounded-2xl transition-all duration-300 ${
+          className={`border-prism glass-lotus-card project-card-glow group flex h-full flex-col rounded-2xl transition-all duration-300 ${
             active ? "shadow-prism ring-1 ring-neonpink/45" : "hover:shadow-prism"
           }`}
         >

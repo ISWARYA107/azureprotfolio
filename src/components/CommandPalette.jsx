@@ -9,11 +9,19 @@ import {
   ExternalLink,
   X,
   Compass,
+  Sparkles,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { profile, projects } from "../data";
 
-export default function CommandPalette({ open, onClose }) {
+export default function CommandPalette({
+  open,
+  onClose,
+  cursorEnabled = true,
+  reducedMotion = false,
+  isTouchDevice = false,
+  onToggleCursor,
+}) {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -74,8 +82,25 @@ export default function CommandPalette({ open, onClose }) {
         icon: ExternalLink,
       }));
 
-    return [...quickActions, ...navItems, ...projectLinks];
-  }, [copied]);
+    const settingsActions = onToggleCursor
+      ? [
+          {
+            id: "set-cursor",
+            group: "Settings",
+            label: reducedMotion
+              ? "Animated Butterfly Cursor: OFF (Reduced Motion)"
+              : isTouchDevice
+                ? "Animated Butterfly Cursor: Touch Mode"
+                : `Animated Butterfly Cursor: ${cursorEnabled ? "ON" : "OFF"}`,
+            action: "toggle-cursor",
+            disabled: reducedMotion || isTouchDevice,
+            icon: Sparkles,
+          },
+        ]
+      : [];
+
+    return [...quickActions, ...settingsActions, ...navItems, ...projectLinks];
+  }, [copied, cursorEnabled, reducedMotion, isTouchDevice, onToggleCursor]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -100,6 +125,12 @@ export default function CommandPalette({ open, onClose }) {
     if (item.target) {
       onClose();
       document.getElementById(item.target)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (item.action === "toggle-cursor") {
+      if (!item.disabled && onToggleCursor) {
+        onToggleCursor();
+      }
       return;
     }
     if (item.action === "copy-email") {

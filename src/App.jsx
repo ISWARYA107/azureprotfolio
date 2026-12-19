@@ -21,8 +21,65 @@ import Footer from "./components/Footer";
 gsap.registerPlugin(ScrollTrigger);
 
 const SPLASH_SESSION_KEY = "iswarya_splash_seen";
+const CURSOR_PREF_KEY = "iswarya_butterfly_cursor";
 
 export default function App() {
+  const [cursorPref, setCursorPref] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      return localStorage.getItem(CURSOR_PREF_KEY) !== "off";
+    } catch {
+      return true;
+    }
+  });
+
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
+
+  const [canUseCustomCursor, setCanUseCustomCursor] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 768
+    );
+  });
+
+  useEffect(() => {
+    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqPointer = window.matchMedia("(pointer: fine)");
+
+    const updateEnv = () => {
+      setReducedMotion(mqMotion.matches);
+      setCanUseCustomCursor(mqPointer.matches && window.innerWidth >= 768);
+    };
+
+    updateEnv();
+    mqMotion.addEventListener("change", updateEnv);
+    mqPointer.addEventListener("change", updateEnv);
+    window.addEventListener("resize", updateEnv);
+
+    return () => {
+      mqMotion.removeEventListener("change", updateEnv);
+      mqPointer.removeEventListener("change", updateEnv);
+      window.removeEventListener("resize", updateEnv);
+    };
+  }, []);
+
+  const handleToggleCursor = () => {
+    setCursorPref((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(CURSOR_PREF_KEY, next ? "on" : "off");
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+      return next;
+    });
+  };
+
+  const butterflyCursorActive = cursorPref && !reducedMotion && canUseCustomCursor;
   const [showSplash, setShowSplash] = useState(() => {
     if (typeof window === "undefined") return false;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -88,11 +145,26 @@ export default function App() {
       {showSplash && <Splash3D onDone={handleSplashDone} />}
       <Background3D />
       <ScrollProgress />
-      <CustomCursor />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <CustomCursor enabled={butterflyCursorActive} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        cursorEnabled={cursorPref}
+        butterflyActive={butterflyCursorActive}
+        reducedMotion={reducedMotion}
+        isTouchDevice={!canUseCustomCursor}
+        onToggleCursor={handleToggleCursor}
+      />
 
       <div className="relative z-10 min-h-screen text-paper">
-        <Navbar onOpenPalette={() => setPaletteOpen(true)} />
+        <Navbar
+          onOpenPalette={() => setPaletteOpen(true)}
+          cursorEnabled={cursorPref}
+          butterflyActive={butterflyCursorActive}
+          reducedMotion={reducedMotion}
+          isTouchDevice={!canUseCustomCursor}
+          onToggleCursor={handleToggleCursor}
+        />
         <main>
           <Hero />
           <About />

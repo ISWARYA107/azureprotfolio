@@ -2,6 +2,39 @@ import * as THREE from "three";
 
 const TEXTURE_CACHE = new Map();
 let SPARKLE_TEX_CACHE = null;
+let DARK_BACKDROP_TEX_CACHE = null;
+
+/**
+ * Soft radial dark-obsidian contrast backdrop texture for high-visibility cursor mode.
+ */
+export function getDarkBackdropTexture() {
+  if (DARK_BACKDROP_TEX_CACHE) return DARK_BACKDROP_TEX_CACHE;
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const grad = ctx.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2
+  );
+  grad.addColorStop(0, "rgba(2, 10, 11, 0.92)");
+  grad.addColorStop(0.45, "rgba(3, 18, 17, 0.58)");
+  grad.addColorStop(1, "rgba(2, 10, 11, 0)");
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  DARK_BACKDROP_TEX_CACHE = tex;
+  return tex;
+}
 
 /**
  * Soft radial glow sprite texture for sparkling particle trails.
@@ -95,6 +128,14 @@ function getWingTextures(variant = "pink") {
       vein: "rgba(8, 28, 28, 0.68)",
       spot: "#FFFFFF",
     },
+    cursor: {
+      inner: "#18F2C0",
+      mid: "#FF2E93",
+      outer: "#FF70B8",
+      rim: "#54E8D2",
+      vein: "rgba(2, 10, 11, 0.92)",
+      spot: "#FFFFFF",
+    },
   };
 
   const p = palettes[variant] || palettes.pink;
@@ -169,9 +210,16 @@ function getWingTextures(variant = "pink") {
   });
 
   // Glowing outer rim border highlight
-  cCtx.strokeStyle = "rgba(255, 255, 255, 0.55)";
-  cCtx.lineWidth = 5;
+  cCtx.strokeStyle =
+    variant === "cursor" ? "rgba(84, 232, 210, 0.92)" : "rgba(255, 255, 255, 0.55)";
+  cCtx.lineWidth = variant === "cursor" ? 7 : 5;
   cCtx.strokeRect(2, 2, w - 4, h - 4);
+
+  if (variant === "cursor") {
+    cCtx.strokeStyle = "rgba(255, 46, 147, 0.95)";
+    cCtx.lineWidth = 3;
+    cCtx.strokeRect(6, 6, w - 12, h - 12);
+  }
 
   const colorTex = new THREE.CanvasTexture(colorCanvas);
   colorTex.colorSpace = THREE.SRGBColorSpace;
@@ -261,7 +309,10 @@ function getWingGeometries() {
  * Constructs a detailed 3D butterfly assembly with articulated fore/hind wings,
  * sculpted thorax, abdomen, head, curved antennae with glowing tips, and aura.
  */
-export function createButterflyRig(variant = "pink", { scale = 1, emissiveIntensity = 0.85 } = {}) {
+export function createButterflyRig(
+  variant = "pink",
+  { scale = 1, emissiveIntensity = 0.85, cursorMode = false } = {}
+) {
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
@@ -277,10 +328,10 @@ export function createButterflyRig(variant = "pink", { scale = 1, emissiveIntens
     emissiveMap: colorTex,
     emissive: new THREE.Color(variant === "emerald" ? "#54E8D2" : "#FF4FA3"),
     emissiveIntensity,
-    roughness: 0.25,
-    metalness: 0.2,
+    roughness: cursorMode ? 0.18 : 0.25,
+    metalness: cursorMode ? 0.28 : 0.2,
     transparent: true,
-    opacity: 0.94,
+    opacity: cursorMode ? 0.98 : 0.94,
     alphaTest: 0.05,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -362,20 +413,58 @@ export function createButterflyRig(variant = "pink", { scale = 1, emissiveIntens
     map: getSparkleTexture(),
     color: variant === "emerald" ? "#54E8D2" : "#FF4FA3",
     transparent: true,
-    opacity: 0.45,
+    opacity: cursorMode ? 0.65 : 0.45,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const glowHalo = new THREE.Sprite(haloMat);
-  glowHalo.scale.set(0.95, 0.95, 1);
-  glowHalo.position.set(0, 0, -0.03);
+  glowHalo.scale.set(cursorMode ? 1.38 : 0.95, cursorMode ? 1.38 : 0.95, 1);
+  glowHalo.position.set(0, 0, -0.04);
   bodyGroup.add(glowHalo);
+
+  // Optional dual emerald highlight + dark contrast halo for cursor visibility
+  let emeraldHaloMat = null;
+  let emeraldHalo = null;
+  let contrastMat = null;
+  let contrastHalo = null;
+
+  if (cursorMode) {
+    contrastMat = new THREE.SpriteMaterial({
+      map: getDarkBackdropTexture(),
+      color: "#020A0B",
+      transparent: true,
+      opacity: 0.38,
+      blending: THREE.NormalBlending,
+      depthWrite: false,
+    });
+    contrastHalo = new THREE.Sprite(contrastMat);
+    contrastHalo.scale.set(1.55, 1.55, 1);
+    contrastHalo.position.set(0, 0, -0.07);
+    bodyGroup.add(contrastHalo);
+
+    emeraldHaloMat = new THREE.SpriteMaterial({
+      map: getSparkleTexture(),
+      color: "#22F5C8",
+      transparent: true,
+      opacity: 0.46,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    emeraldHalo = new THREE.Sprite(emeraldHaloMat);
+    emeraldHalo.scale.set(0.92, 0.92, 1);
+    emeraldHalo.position.set(0, 0.02, -0.02);
+    bodyGroup.add(emeraldHalo);
+  }
 
   return {
     root,
     bodyGroup,
     wingMat,
     haloMat,
+    emeraldHaloMat,
+    emeraldHalo,
+    contrastMat,
+    contrastHalo,
     rightForePivot,
     leftForePivot,
     rightHindPivot,
@@ -387,6 +476,8 @@ export function createButterflyRig(variant = "pink", { scale = 1, emissiveIntens
       tipMat.dispose();
       antMat.dispose();
       haloMat.dispose();
+      if (emeraldHaloMat) emeraldHaloMat.dispose();
+      if (contrastMat) contrastMat.dispose();
     },
   };
 }
